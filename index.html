@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Restaurante Pro · Contabilidad</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="main.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🍽️</div>
+      <div>
+        <h1>Restaurante Pro</h1>
+        <small>Contabilidad y control para locales de comida</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnMode" class="btn ghost">Modo: Trabajador</button>
+      <button id="btnDark" class="btn ghost">🌓</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <img src="https://images.unsplash.com/photo-1541544741938-0af808871cc0?q=80&w=1200&auto=format&fit=crop" alt="platos" />
+      <div class="hero-text">
+        <h2>Control total en un clic</h2>
+        <p>Registra ventas, controla inventario por insumos, genera reportes PDF y administra tu menú.</p>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- Panel ventas rápido -->
+      <div class="card">
+        <h3>Registrar Venta Rápida</h3>
+        <form id="saleForm" class="form-grid">
+          <select id="saleItem"></select>
+          <input id="saleQty" type="number" min="1" step="1" value="1" />
+          <input id="salePrice" type="number" step="0.01" placeholder="Precio Bs." />
+          <select id="salePay"><option value="efectivo">Efectivo</option><option value="qr">QR</option><option value="tarjeta">Tarjeta</option><option value="fiado">Fiado</option></select>
+          <input id="saleClient" placeholder="Cliente (opcional)" />
+          <button class="btn primary" type="submit">Registrar venta</button>
+        </form>
+
+        <div class="calc">
+          <h4>Calculadora</h4>
+          <div class="calc-row">
+            <input id="calcA" placeholder="Cant." type="number" />
+            <input id="calcB" placeholder="P.U." type="number" />
+            <button id="calcBtn" class="btn ghost">Calcular</button>
+            <div id="calcOut">Bs. 0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gastos -->
+      <div class="card">
+        <h3>Registrar Gasto</h3>
+        <form id="expenseForm" class="form-grid">
+          <input id="expDetail" placeholder="Detalle (ej: verduras)" required />
+          <input id="expAmount" type="number" step="0.01" placeholder="Monto Bs." required />
+          <button class="btn danger" type="submit">Registrar gasto</button>
+        </form>
+        <div class="hint">Registra compras del día para ver utilidad real.</div>
+      </div>
+
+      <!-- KPIs + gráfico -->
+      <div class="card card-wide">
+        <h3>Dashboard</h3>
+        <div class="kpis">
+          <div><strong id="kpiToday">Bs. 0</strong><small>Ventas hoy</small></div>
+          <div><strong id="kpiWeek">Bs. 0</strong><small>Ventas semana</small></div>
+          <div><strong id="kpiMonth">Bs. 0</strong><small>Ventas mes</small></div>
+          <div><strong id="kpiBal">Bs. 0</strong><small>Balance (mes)</small></div>
+        </div>
+        <canvas id="chartVG" height="90"></canvas>
+      </div>
+
+      <!-- Menu & inventario -->
+      <div class="card">
+        <h3>Menú & Recetas</h3>
+        <form id="menuForm" class="form-grid">
+          <input id="menuName" placeholder="Nombre plato / combo" required />
+          <input id="menuPrice" type="number" step="0.01" placeholder="Precio Bs." required />
+          <input id="menuRecipe" placeholder="Receta (insumo:qty) ej: arroz:0.2,pollo:0.15" />
+          <input id="menuImg" placeholder="Imagen (url opc.)" />
+          <button class="btn primary" type="submit">Agregar plato</button>
+        </form>
+        <ul id="menuList" class="list"></ul>
+        <div class="hint">Receta = insumo en kilos. Ej: arroz:0.2 significa 200 g.</div>
+      </div>
+
+      <!-- Inventario de insumos -->
+      <div class="card">
+        <h3>Inventario de insumos</h3>
+        <form id="stockForm" class="form-grid">
+          <input id="stockName" placeholder="Nombre insumo (ej: arroz)" required />
+          <input id="stockQty" type="number" step="0.01" placeholder="Cantidad (kg)" required />
+          <button class="btn" type="submit">Agregar/Actualizar</button>
+        </form>
+        <ul id="stockList" class="list"></ul>
+      </div>
+
+      <!-- Registros y filtros -->
+      <div class="card card-wide">
+        <h3>Registros</h3>
+        <div class="filters">
+          <input id="filterText" placeholder="Buscar..." />
+          <select id="filterType"><option value="all">Todos</option><option value="venta">Ventas</option><option value="gasto">Gastos</option></select>
+          <input id="fromDate" type="date" />
+          <input id="toDate" type="date" />
+          <button id="clearFilters" class="btn ghost">Limpiar</button>
+        </div>
+        <ul id="records" class="records"></ul>
+
+        <div class="actions">
+          <button id="pdfToday" class="btn secondary">PDF Hoy</button>
+          <button id="pdfWeek" class="btn secondary">PDF Semana</button>
+          <button id="pdfMonth" class="btn secondary">PDF Mes</button>
+          <button id="pdfRange" class="btn secondary">PDF Rango</button>
+          <button id="csvExport" class="btn accent">Exportar CSV</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>© 2025 Restaurante Pro · Hecho para negocios locales</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
